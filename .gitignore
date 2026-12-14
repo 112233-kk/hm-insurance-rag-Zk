@@ -16,3 +16,4 @@
 **/.agents/
 **/data/
 *.log
+*.tsbuildinfo
