@@ -1,1 +1,60 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>安心保架构图</title><style>*{box-sizing:border-box}body{margin:0;color:#122c3d;background:#eef4f6;font:16px "Microsoft YaHei",system-ui,sans-serif}header{background:#102f43;color:#fff;padding:24px 52px;display:flex;align-items:center;justify-content:space-between}header strong{font-size:23px}header span{color:#c5dbe4}main{margin:auto;width:min(1120px,94vw);padding:37px 20px}h1{font-size:38px;margin:0 0 12px;letter-spacing:-1px}p{line-height:1.65;color:#456171;margin:7px 0}h2{margin:0 0 14px;font-size:21px}.box{margin-top:23px;border:1px solid #d7e3ea;background:#fff;border-radius:12px;padding:22px}form{display:flex;align-items:end;gap:12px;flex-wrap:wrap}label{display:grid;gap:6px;font-weight:600;font-size:14px}label:first-child{flex:1}input,button,select{font:inherit;padding:10px 12px;border:1px solid #bbcfda;border-radius:7px;background:#fff;color:#1e3543}button{background:#0b6d65;color:white;border-color:#0b6d65;cursor:pointer;font-weight:650}.title{display:flex;justify-content:space-between;gap:10px;align-items:center}.tag{font-weight:650;color:#0b665d;background:#e4f4ef;border-radius:20px;padding:5px 10px;font-size:13px}.results{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}.trail{padding-left:22px;color:#335469;line-height:1.65;margin:5px 0}.result-title{font-size:25px;margin:0;font-weight:700;color:#0a665c}.evidence{border-top:1px solid #dce8ec;padding-top:10px;margin-top:12px;line-height:1.5}.empty{color:#4b5e6d}.mock{font-size:13px;color:#567384;margin-top:20px}@media(max-width:700px){header{padding:16px 21px}main{padding:24px 0}.results{grid-template-columns:1fr}}body{background:#fff}main{max-width:none;width:auto;padding:40px 55px}.stages{display:flex;align-items:center;gap:9px;margin:27px 0}.stage{border:1px solid #b8d0da;background:#f2f8fa;flex:1;border-radius:10px;padding:18px 10px;min-height:94px;text-align:center;display:grid;gap:9px;align-content:center}.arrow{color:#0b6d65;font-size:23px}.stage b{font-size:16px}.stage span{font-size:14px;color:#435e6d}.notes{display:grid;grid-template-columns:1fr 1fr;gap:16px}.notes .box{margin:0}</style><main><h1>安心保架构</h1><p>保险顾问与条款检索</p><section class="stages"><div class="stage"><b>用户入口</b><span>React／TypeScript</span></div><span class="arrow">→</span><div class="stage"><b>应用接口</b><span>FastAPI／SSE</span></div><span class="arrow">→</span><div class="stage"><b>意图分流</b><span>LangGraph 路由</span></div><span class="arrow">→</span><div class="stage"><b>在线知识查询</b><span>Milvus 召回与重排</span></div><span class="arrow">→</span><div class="stage"><b>业务与会话</b><span>PostgreSQL／Checkpointer</span></div></section><div class="notes"><div class="box"><b>在线问答</b><p>意图分流到推荐、理赔或其他子流程，并以 SSE 返回。</p></div><div class="box"><b>离线入库</b><p>授权条款 → PDF 解析 → 父子切分 → Milvus 子块与 PostgreSQL 父块。</p></div></div></main></html>
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>安心保系统架构</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef4f6;color:#153343;font:16px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+main{width:min(1350px,100%);padding:37px 48px 42px;margin:auto}
+h1{margin:0;font-size:36px;line-height:1.18;letter-spacing:-.02em}
+h2{font-size:20px;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 6px}
+.deck{color:#4e6471;margin:8px 0 20px}
+.band{background:white;border:1px solid #cfdee5;border-radius:14px;padding:17px 20px;margin-top:15px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 23px minmax(0,1fr) 23px minmax(0,1fr) 23px minmax(0,1fr);gap:6px;align-items:stretch}
+.cell{min-width:0;padding:11px 12px;border:1px solid #c9e0e2;border-radius:9px;background:#edf7f6}
+.cell strong{display:block;font-size:15px;color:#173f44}
+.cell span{display:block;font-size:14px;color:#425d67;margin-top:3px}
+.arrow{align-self:center;text-align:center;color:#007965;font-size:21px;font-weight:700}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.note{border-left:3px solid #158172;background:#f3f8fa;padding:8px 11px;color:#3b5361;font-size:14px}
+.note strong{color:#16384a}
+@media(max-width:850px){main{padding:20px}.row{grid-template-columns:1fr;gap:4px}.arrow{transform:rotate(90deg)}.notes{grid-template-columns:1fr}}
+</style>
+<main>
+<h1>安心保系统架构</h1>
+<p class="deck">保险顾问对话、条款检索与知识库入库</p>
+<section class="band">
+<h2>在线对话</h2>
+<div class="row">
+<div class="cell"><strong>React 顾问界面</strong><span>管理会话、发送问题、呈现回答与条款来源</span></div><span class="arrow">→</span>
+<div class="cell"><strong>FastAPI SSE 接口</strong><span>检验会话归属，分段推送回答</span></div><span class="arrow">→</span>
+<div class="cell"><strong>LangGraph 意图路由</strong><span>产品咨询与推荐、理赔咨询、闲聊、兜底及人工占位</span></div><span class="arrow">→</span>
+<div class="cell"><strong>DeepSeek 与业务工具</strong><span>结合产品数据和条款证据生成回复</span></div>
+</div>
+<div class="notes">
+<div class="note"><strong>会话记忆</strong>　PostgreSQL Checkpointer 按会话保存图状态。</div>
+<div class="note"><strong>业务数据</strong>　推荐与理赔咨询共用产品查询与条款检索工具。</div>
+</div>
+</section>
+<section class="band">
+<h2>在线条款检索</h2>
+<div class="row">
+<div class="cell"><strong>确定检索范围</strong><span>使用产品 ID 过滤候选条款</span></div><span class="arrow">→</span>
+<div class="cell"><strong>Milvus 子块召回</strong><span>语义向量与 BM25 稀疏向量</span></div><span class="arrow">→</span>
+<div class="cell"><strong>百炼重排</strong><span>Milvus 服务端调用 gte-rerank-v2 对候选子块重排</span></div><span class="arrow">→</span>
+<div class="cell"><strong>PostgreSQL 取回父块</strong><span>按父块 ID 去重并恢复条款上下文</span></div>
+</div>
+</section>
+<section class="band">
+<h2>离线知识库入库</h2>
+<div class="row">
+<div class="cell"><strong>保险条款 PDF</strong><span>使用获准导入的文档</span></div><span class="arrow">→</span>
+<div class="cell"><strong>MinerU 与 Markdown 整理</strong><span>解析 PDF 并整理标题层级</span></div><span class="arrow">→</span>
+<div class="cell"><strong>父子切分</strong><span>章节作父块，子块保存关联 ID</span></div><span class="arrow">→</span>
+<div class="cell"><strong>写入存储</strong><span>PostgreSQL 保存父块，Milvus 保存子块</span></div>
+</div>
+</section>
+</main>
+</html>
