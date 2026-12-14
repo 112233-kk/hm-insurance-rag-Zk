@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>安心保本地演示</title><style>*{box-sizing:border-box}body{margin:0;color:#122c3d;background:#eef4f6;font:16px "Microsoft YaHei",system-ui,sans-serif}header{background:#102f43;color:#fff;padding:24px 52px;display:flex;align-items:center;justify-content:space-between}header strong{font-size:23px}header span{color:#c5dbe4}main{margin:auto;width:min(1120px,94vw);padding:37px 20px}h1{font-size:38px;margin:0 0 12px;letter-spacing:-1px}p{line-height:1.65;color:#456171;margin:7px 0}h2{margin:0 0 14px;font-size:21px}.box{margin-top:23px;border:1px solid #d7e3ea;background:#fff;border-radius:12px;padding:22px}form{display:flex;align-items:end;gap:12px;flex-wrap:wrap}label{display:grid;gap:6px;font-weight:600;font-size:14px}label:first-child{flex:1}input,button,select{font:inherit;padding:10px 12px;border:1px solid #bbcfda;border-radius:7px;background:#fff;color:#1e3543}button{background:#0b6d65;color:white;border-color:#0b6d65;cursor:pointer;font-weight:650}.title{display:flex;justify-content:space-between;gap:10px;align-items:center}.tag{font-weight:650;color:#0b665d;background:#e4f4ef;border-radius:20px;padding:5px 10px;font-size:13px}.results{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}.trail{padding-left:22px;color:#335469;line-height:1.65;margin:5px 0}.result-title{font-size:25px;margin:0;font-weight:700;color:#0a665c}.evidence{border-top:1px solid #dce8ec;padding-top:10px;margin-top:12px;line-height:1.5}.empty{color:#4b5e6d}.mock{font-size:13px;color:#567384;margin-top:20px}@media(max-width:700px){header{padding:16px 21px}main{padding:24px 0}.results{grid-template-columns:1fr}}</style><header><strong>安心保</strong><span>保险顾问与条款检索</span></header><main><h1>检索与回答</h1><p>演示数据。按关键词召回虚构条款，再关联父段落与来源。</p><section class="box"><form id="request"><label>输入保险条款问题<input id="input" value="住院理赔需要准备哪些材料？" required></label><button>运行演示</button></form></section><div class="results"><section class="box"><div class="title"><h2>处理结果</h2><span class="tag" id="state"></span></div><div role="status"><p class="result-title" id="result"></p><p id="summary"></p></div><div class="evidence" id="evidence"></div></section><section class="box"><h2>执行过程</h2><ol class="trail" id="trace"></ol></section></div><p class="mock">本地离线演示 · 固定数据</p></main><script>const corpus=[{match:['住院','材料','病历','发票','理赔'],child:'住院理赔材料',ref:'演示条款 A-03 · 第 3.2 节',parent:'教学样例要求准备出院小结、住院费用清单及费用票据。不同产品的实际材料要求以正式条款为准。'},{match:['等待期','生效'],child:'投保后等待期',ref:'演示条款 A-01 · 第 1.4 节',parent:'教学样例展示如何从父段落查阅等待期定义。页面未提供任何真实产品的等待期承诺。'}];
+function analyze(value){
+ const ranked=corpus.map(doc=>({doc,score:doc.match.filter(k=>value.includes(k)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+ if(!ranked.length)return {state:'无证据',title:'演示知识库没有覆盖这个问题',summary:'请尝试询问住院材料或等待期。',steps:['读取问题','关键词召回为 0','返回无证据提示'],evidence:[]};
+ const top=ranked[0].doc;
+ return {state:top.child.includes('理赔')?'理赔咨询':'条款咨询',title:top.child,summary:top.parent,steps:['识别问题并进入咨询分支','按关键词召回 '+ranked.length+' 个演示子段','关联父段并返回条款来源'],evidence:[top.ref,'命中子段：'+top.child]};
+}
+const select=id=>document.getElementById(id);
+function fill(id,rows,tag){
+ select(id).replaceChildren(...rows.map(s=>{const e=document.createElement(tag);e.textContent=s;return e;}));
+}
+function run(){
+ const r=analyze(select('input').value,select('mode')?.value);
+ for(const [id,v] of [['state',r.state],['result',r.title],['summary',r.summary]])select(id).textContent=v;
+ fill('trace',r.steps,'li');fill('evidence',r.evidence,'div');
+}
+select('request').addEventListener('submit',event=>{event.preventDefault();run()});
+run();</script></html>
